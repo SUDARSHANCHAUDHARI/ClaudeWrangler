@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"/>
   <title>ClaudeWrangler — Dashboard</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -402,13 +403,14 @@
         return;
       }
 
-      list.innerHTML = history.slice(0, 20).map(h => `
-        <div class="history-item">
-          <span class="history-dot ${h.type}"></span>
-          <span class="history-msg">${h.message || h.type}</span>
-          <span class="history-time">${relativeTime(h.time)}</span>
-        </div>
-      `).join("");
+      // Built with textContent: history comes from the on-disk store, never parse it as HTML
+      const span = (cls, text) => Object.assign(document.createElement("span"), { className: cls, textContent: text });
+      list.replaceChildren(...history.slice(0, 20).map(h => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+        item.append(span(`history-dot ${h.type}`, ""), span("history-msg", h.message || h.type), span("history-time", relativeTime(h.time)));
+        return item;
+      }));
     });
 
     // Buttons

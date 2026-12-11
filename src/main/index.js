@@ -31,7 +31,7 @@ app.whenReady().then(async () => {
   shortcutMgr   = require("./shortcuts");
 
   // Boot sequence
-  store.init();
+  await store.init();
   trayManager.init();
   shortcutMgr.init();
 

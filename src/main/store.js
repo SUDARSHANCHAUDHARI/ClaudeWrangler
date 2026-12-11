@@ -31,11 +31,10 @@ const DEFAULTS = {
   },
 };
 
-function init() {
-  // electron-store v10 uses ESM — we use dynamic import wrapped in a sync init
-  // For CJS compat, we use the older API path
+async function init() {
+  // electron-store v10 is ESM-only: require() throws ERR_REQUIRE_ESM on Electron 33's Node 20.18
   try {
-    Store = require("electron-store");
+    Store = (await import("electron-store")).default;
   } catch (_) {
     // Fallback: in-memory store (when electron-store not yet installed)
     _store = { data: JSON.parse(JSON.stringify(DEFAULTS)) };
